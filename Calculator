@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Calculator</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;display:flex;align-items:center;
+ justify-content:center;background:linear-gradient(135deg,#111827,#263449);
+ font-family:Arial;color:white;padding:15px
+}
+.calculator{
+ width:370px;max-width:100%;background:#182333;
+ padding:20px;border-radius:25px;
+ box-shadow:0 15px 40px #0009
+}
+h2{text-align:center;margin:0 0 15px;color:#60c7ff}
+.display{
+ background:#0b1420;padding:18px;border-radius:14px;
+ text-align:right;margin-bottom:15px;min-height:100px;
+ overflow:hidden
+}
+#expression{color:#91a5b8;font-size:17px;min-height:24px;word-break:break-all}
+#result{font-size:34px;margin-top:10px;word-break:break-all}
+.buttons{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:9px
+}
+button{
+ border:0;border-radius:12px;padding:17px 4px;
+ font-size:18px;background:#293a50;color:white;
+ cursor:pointer;transition:.15s
+}
+button:active{transform:scale(.94);filter:brightness(1.4)}
+.op{background:#176a9d}
+.special{background:#9b4a32}
+.equal{background:#16a36b}
+.zero{grid-column:span 2}
+#history{
+ margin-top:15px;background:#0d1927;border-radius:12px;
+ padding:10px;max-height:100px;overflow:auto;
+ color:#b7c9d9;font-size:13px
+}
+</style>
+</head>
+<body>
+<div class="calculator">
+<h2>⚡ SMART CALCULATOR</h2>
+
+<div class="display">
+ <div id="expression">Ready</div>
+ <div id="result">0</div>
+</div>
+
+<div class="buttons">
+<button class="special" onclick="clearAll()">AC</button>
+<button class="special" onclick="del()">DEL</button>
+<button class="op" onclick="add('%')">%</button>
+<button class="op" onclick="add('/')">÷</button>
+
+<button onclick="add('7')">7</button>
+<button onclick="add('8')">8</button>
+<button onclick="add('9')">9</button>
+<button class="op" onclick="add('*')">×</button>
+
+<button onclick="add('4')">4</button>
+<button onclick="add('5')">5</button>
+<button onclick="add('6')">6</button>
+<button class="op" onclick="add('-')">−</button>
+
+<button onclick="add('1')">1</button>
+<button onclick="add('2')">2</button>
+<button onclick="add('3')">3</button>
+<button class="op" onclick="add('+')">+</button>
+
+<button class="zero" onclick="add('0')">0</button>
+<button onclick="add('.')">.</button>
+<button class="equal" onclick="calculate()">=</button>
+
+<button class="op" onclick="add('(')">(</button>
+<button class="op" onclick="add(')')">)</button>
+<button class="op" onclick="scientific('sqrt')">√</button>
+<button class="op" onclick="scientific('square')">x²</button>
+
+<button class="op" onclick="scientific('sin')">sin</button>
+<button class="op" onclick="scientific('cos')">cos</button>
+<button class="op" onclick="scientific('tan')">tan</button>
+<button class="op" onclick="scientific('log')">log</button>
+</div>
+
+<div id="history">📜 History will appear here</div>
+</div>
+
+<script>
+let exp="";
+const expression=document.getElementById("expression");
+const result=document.getElementById("result");
+const history=document.getElementById("history");
+
+function add(v){
+ exp+=v;
+ expression.textContent=exp;
+ result.textContent=exp;
+}
+function clearAll(){
+ exp="";
+ expression.textContent="Ready";
+ result.textContent="0";
+}
+function del(){
+ exp=exp.slice(0,-1);
+ expression.textContent=exp||"Ready";
+ result.textContent=exp||"0";
+}
+
+function calculate(){
+ try{
+  let safe=exp.replace(/(\d+(?:\.\d+)?)%/g,"($1/100)");
+  if(!/^[\d+\-*/().\s]+$/.test(safe)||!safe)throw Error();
+  let value=Function('"use strict";return ('+safe+')')();
+  if(!Number.isFinite(value))throw Error();
+  let answer=Number(value.toPrecision(12));
+  history.innerHTML="<div>"+exp+" = <b>"+answer+"</b></div>"+history.innerHTML;
+  expression.textContent=exp+" =";
+  result.textContent=answer;
+  exp=String(answer);
+ }catch(e){result.textContent="Error"}
+}
+
+function scientific(fn){
+ try{
+  if(!exp)throw Error();
+  let n=Number(exp);
+  if(!Number.isFinite(n))throw Error();
+  let v;
+  if(fn==="sqrt")v=Math.sqrt(n);
+  if(fn==="square")v=n*n;
+  if(fn==="sin")v=Math.sin(n*Math.PI/180);
+  if(fn==="cos")v=Math.cos(n*Math.PI/180);
+  if(fn==="tan")v=Math.tan(n*Math.PI/180);
+  if(fn==="log")v=Math.log10(n);
+  if(!Number.isFinite(v))throw Error();
+  v=Number(v.toPrecision(12));
+  expression.textContent=fn+"("+exp+")";
+  result.textContent=v;
+  history.innerHTML=expression.textContent+" = "+v+"<br>"+history.innerHTML;
+  exp=String(v);
+ }catch(e){result.textContent="Error"}
+}
+
+document.addEventListener("keydown",e=>{
+ if("0123456789.+-*/()%".includes(e.key))add(e.key);
+ if(e.key==="Enter")calculate();
+ if(e.key==="Backspace")del();
+ if(e.key==="Escape")clearAll();
+});
+</script>
+</body>
+</html>
