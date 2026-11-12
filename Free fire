@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Battle Royale Survival</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101b18;color:white;font-family:Arial;overflow:hidden;touch-action:none}
+canvas{display:block;width:100vw;height:100dvh;background:#496d43}
+#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;font-weight:bold;text-shadow:1px 2px 3px black}
+.panel{background:#101010bb;padding:9px 12px;border-radius:10px;margin-bottom:5px}
+#health{color:#49ff75}
+#start{position:absolute;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;text-align:center;z-index:5}
+#start button{padding:15px 35px;border:0;border-radius:12px;background:#ff9c16;font-size:20px;font-weight:bold}
+#controls{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:space-between;padding:0 20px;align-items:end}
+.pad{display:grid;grid-template-columns:55px 55px 55px;grid-template-rows:55px 55px 55px;gap:3px}
+.control{background:#111a;color:white;border:1px solid #ffffff77;border-radius:13px;font-size:23px;width:55px;height:55px}
+#fire{width:85px;height:85px;border-radius:50%;background:#d83222;font-weight:bold}
+#result{display:none;position:absolute;inset:0;background:#000d;z-index:6;align-items:center;justify-content:center;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+ <div><div class="panel">❤️ <span id="health">100</span></div>
+ <div class="panel">🔫 Ammo: <span id="ammo">60</span></div></div>
+ <div><div class="panel">👥 Alive: <span id="alive">10</span></div>
+ <div class="panel">💀 Kills: <span id="kills">0</span></div></div>
+</div>
+
+<div id="start">
+ <div>
+  <h1>🔥 BATTLE ROYALE</h1>
+  <p>Survive against 9 enemy bots!</p>
+  <p>Move • Shoot • Survive</p>
+  <button onclick="startGame()">PLAY NOW</button>
+ </div>
+</div>
+
+<div id="controls">
+ <div class="pad">
+  <div></div><button class="control" data-dir="up">⬆️</button><div></div>
+  <button class="control" data-dir="left">⬅️</button><div></div>
+  <button class="control" data-dir="right">➡️</button>
+  <div></div><button class="control" data-dir="down">⬇️</button><div></div>
+ </div>
+ <button class="control" id="fire">FIRE 🔥</button>
+</div>
+
+<div id="result"><div>
+ <h1 id="resultText">GAME OVER</h1>
+ <p id="finalStats"></p>
+ <button onclick="startGame()">PLAY AGAIN</button>
+</div></div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+let W,H,player,bots,bullets,zone,keys={},running=false;
+let ammo,kills,health,frame,shooting,lastShot;
+const world={w:1800,h:1800};
+
+function resize(){
+ W=canvas.width=innerWidth;
+ H=canvas.height=innerHeight;
+}
+addEventListener("resize",resize);resize();
+
+function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function random(min,max){return Math.random()*(max-min)+min}
+
+function startGame(){
+ player={x:900,y:900,r:15,speed:3.3};
+ bots=[];bullets=[];
+ for(let i=0;i<9;i++){
+  let angle=Math.random()*Math.PI*2;
+  bots.push({
+   x:900+Math.cos(angle)*random(200,550),
+   y:900+Math.sin(angle)*random(200,550),
+   hp:100,r:14,speed:random(1.1,1.7),
+   dir:Math.random()*6.28,change:0
+  });
+ }
+ zone={x:900,y:900,r:820};
+ ammo=60;kills=0;health=100;frame=0;
+ shooting=false;lastShot=0;running=true;
+ document.getElementById("start").style.display="none";
+ document.getElementById("result").style.display="none";
+ requestAnimationFrame(loop);
+}
+
+function endGame(win){
+ if(!running)return;
+ running=false;
+ document.getElementById("resultText").textContent=win?"🏆 BOOYAH!":"💀 GAME OVER";
+ document.getElementById("finalStats").textContent=
+ "Kills: "+kills+" | Survived: "+Math.floor(frame/60)+" seconds";
+ document.getElementById("result").style.display="flex";
+}
+
+function shoot(){
+ if(!running||ammo<=0||!bots.length)return;
+ if(Date.now()-lastShot<280)return;
+ lastShot=Date.now();ammo--;
+ let target=bots.reduce((a,b)=>distance(player,b)<distance(player,a)?b:a);
+ let dx=target.x-player.x,dy=target.y-player.y;
+ let d=Math.hypot(dx,dy)||1;
+ bullets.push({x:player.x,y:player.y,vx:dx/d*9,vy:dy/d*9,owner:"player"});
+}
+
+function enemyShoot(bot){
+ let dx=player.x-bot.x,dy=player.y-bot.y;
+ let d=Math.hypot(dx,dy)||1;
+ bullets.push({x:bot.x,y:bot.y,vx:dx/d*4,vy:dy/d*4,owner:"bot"});
+}
+
+function circle(x,y,r,color){
+ ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+
+function loop(){
+ if(!running)return;
+ frame++;
+ let speed=player.speed;
+ if(keys.up)player.y-=speed;
+ if(keys.down)player.y+=speed;
+ if(keys.left)player.x-=speed;
+ if(keys.right)player.x+=speed;
+ player.x=Math.max(15,Math.min(world.w-15,player.x));
+ player.y=Math.max(15,Math.min(world.h-15,player.y));
+
+ if(shooting)shoot();
+
+ // Shrinking safe zone
+ if(frame%60===0)zone.r=Math.max(130,zone.r-5);
+ if(distance(player,zone)>zone.r){health-=0.15;if(health<=0){health=0;endGame(false)}}
+
+ // Bot movement and shooting
+ bots.forEach(bot=>{
+  let d=distance(bot,player);
+  if(d>100){
+   let dx=player.x-bot.x,dy=player.y-bot.y;
+   bot.x+=dx/d*bot.speed;
+   bot.y+=dy/d*bot.speed;
+  }else if(frame%45===0){
+   enemyShoot(bot);
+  }
+  if(distance(bot,zone)>zone.r)bot.hp-=0.12;
+ });
+
+ // Bullets
+ bullets.forEach((b,i)=>{
+  b.x+=b.vx;b.y+=b.vy;
+  if(b.owner==="player"){
+   bots.forEach(bot=>{
+    if(distance(b,bot)<bot.r+5&&bot.hp>0){
+     bot.hp-=35;b.dead=true;
+     if(bot.hp<=0)kills++;
+    }
+   });
+  }else if(distance(b,player)<player.r+5){
+   health-=12;b.dead=true;
+  }
+  if(b.x<0||b.y<0||b.x>world.w||b.y>world.h)b.dead=true;
+ });
+ bullets=bullets.filter(b=>!b.dead);
+ bots=bots.filter(b=>b.hp>0);
+
+ if(health<=0){health=0;endGame(false)}
+ if(!bots.length)endGame(true);
+
+ document.getElementById("health").textContent=Math.ceil(health);
+ document.getElementById("ammo").textContent=ammo;
+ document.getElementById("kills").textContent=kills;
+ document.getElementById("alive").textContent=bots.length+1;
+
+ draw();
+ if(running)requestAnimationFrame(loop);
+}
+
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ let camX=player.x-W/2,camY=player.y-H/2;
+ ctx.save();ctx.translate(-camX,-camY);
+
+ // Grass
+ ctx.fillStyle="#527c45";ctx.fillRect(0,0,world.w,world.h);
+ ctx.strokeStyle="#ffffff12";ctx.lineWidth=2;
+ for(let x=0;x<world.w;x+=100){
+  for(let y=0;y<world.h;y+=100){
+   ctx.strokeRect(x,y,100,100);
+  }
+ }
+
+ // Trees and obstacles
+ for(let x=100;x<world.w;x+=220){
+  for(let y=100;y<world.h;y+=240){
+   if(Math.abs(x-player.x)<60&&Math.abs(y-player.y)<60)continue;
+   circle(x,y,25,"#234b2b");
+   circle(x-5,y-5,18,"#34713c");
+  }
+ }
+
+ // Safe zone
+ ctx.beginPath();ctx.arc(zone.x,zone.y,zone.r,0,Math.PI*2);
+ ctx.strokeStyle="#55eaff";ctx.lineWidth=6;ctx.stroke();
+
+ // Bullets
+ bullets.forEach(b=>circle(b.x,b.y,5,b.owner==="player"?"#ffe24a":"#ff5b36"));
+
+ // Bots
+ bots.forEach(bot=>{
+  circle(bot.x,bot.y,bot.r,"#e64a36");
+  circle(bot.x,bot.y-3,5,"#ffd2a4");
+  ctx.fillStyle="red";ctx.fillRect(bot.x-15,bot.y-24,30,4);
+  ctx.fillStyle="#42ef55";ctx.fillRect(bot.x-15,bot.y-24,30*bot.hp/100,4);
+ });
+
+ // Player
+ circle(player.x,player.y,player.r,"#248cff");
+ circle(player.x,player.y-4,6,"#ffe1b8");
+ ctx.restore();
+}
+
+document.querySelectorAll("[data-dir]").forEach(btn=>{
+ const dir=btn.dataset.dir;
+ btn.addEventListener("pointerdown",e=>{e.preventDefault();keys[dir]=true});
+ ["pointerup","pointercancel","pointerleave"].forEach(ev=>
+  btn.addEventListener(ev,()=>keys[dir]=false));
+});
+
+const fire=document.getElementById("fire");
+fire.addEventListener("pointerdown",e=>{e.preventDefault();shooting=true});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>
+ fire.addEventListener(ev,()=>shooting=false));
+
+addEventListener("keydown",e=>{
+ const map={ArrowUp:"up",w:"up",ArrowDown:"down",s:"down",
+ ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right", " ":"fire"};
+ if(map[e.key]){keys[map[e.key]]=true;if(map[e.key]==="fire")shooting=true}
+});
+addEventListener("keyup",e=>{
+ const map={ArrowUp:"up",w:"up",ArrowDown:"down",s:"down",
+ ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right"," ":"fire"};
+ if(map[e.key]){keys[map[e.key]]=false;if(map[e.key]==="fire")shooting=false}
+});
+</script>
+</body>
+</html>
