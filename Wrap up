@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>My 2026 Wrapped</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    background: #151525;
+    color: white;
+    text-align: center;
+    padding: 15px;
+}
+
+input, textarea {
+    width: 90%;
+    padding: 12px;
+    margin: 7px;
+    border: none;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+button {
+    padding: 12px 20px;
+    margin: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #a855f7;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#poster {
+    width: 340px;
+    min-height: 580px;
+    margin: 20px auto;
+    padding: 25px;
+    box-sizing: border-box;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #7128c9, #17172e, #e83e91);
+    color: white;
+    text-align: left;
+}
+
+#poster h1 {
+    font-size: 38px;
+    margin-bottom: 5px;
+}
+
+#poster h2 {
+    font-size: 23px;
+    margin-top: 25px;
+}
+
+.stat {
+    background: #ffffff22;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 12px;
+}
+
+.big {
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>✨ 2026 Wrapped Creator</h2>
+<p>Enter your data and create your own year recap!</p>
+
+<input id="name" placeholder="Your Name">
+<input id="year" value="2026" placeholder="Year">
+<input id="title" placeholder="Your year title">
+<input id="obsession" placeholder="Your biggest obsession">
+<input id="achievement" placeholder="Biggest achievement">
+<input id="memory" placeholder="Best memory">
+<input id="place" placeholder="Favourite place">
+<input id="hours" placeholder="Hours spent on your hobby">
+<input id="quote" placeholder="Your favourite quote">
+
+<button onclick="generate()">Generate Wrapped</button>
+
+<div id="poster">
+
+    <h1 id="pyear">2026</h1>
+    <h2>MY WRAPPED ✨</h2>
+
+    <h3 id="pname">Your Name</h3>
+    <p id="ptitle">A year to remember.</p>
+
+    <div class="stat">
+        <small>BIGGEST OBSESSION</small>
+        <div class="big" id="pobsession">Your obsession</div>
+    </div>
+
+    <div class="stat">
+        <small>BIGGEST ACHIEVEMENT</small>
+        <div id="pachievement">Your achievement</div>
+    </div>
+
+    <div class="stat">
+        <small>BEST MEMORY</small>
+        <div id="pmemory">Your memory</div>
+    </div>
+
+    <div class="stat">
+        <small>FAVOURITE PLACE</small>
+        <div id="pplace">Your place</div>
+    </div>
+
+    <div class="stat">
+        <small>HOURS SPENT</small>
+        <div class="big" id="phours">0</div>
+    </div>
+
+    <h2>MY 2026 QUOTE</h2>
+    <p id="pquote">"Make every moment count."</p>
+
+    <div class="footer">
+        MADE WITH ❤️ | MY 2026 STORY
+    </div>
+
+</div>
+
+<button onclick="download()">Download Image 📥</button>
+
+<script>
+
+function generate() {
+
+    document.getElementById("pname").innerText =
+        document.getElementById("name").value || "My Name";
+
+    document.getElementById("pyear").innerText =
+        document.getElementById("year").value;
+
+    document.getElementById("ptitle").innerText =
+        document.getElementById("title").value || "A year to remember.";
+
+    document.getElementById("pobsession").innerText =
+        document.getElementById("obsession").value || "Not entered";
+
+    document.getElementById("pachievement").innerText =
+        document.getElementById("achievement").value || "Not entered";
+
+    document.getElementById("pmemory").innerText =
+        document.getElementById("memory").value || "Not entered";
+
+    document.getElementById("pplace").innerText =
+        document.getElementById("place").value || "Not entered";
+
+    document.getElementById("phours").innerText =
+        document.getElementById("hours").value || "0";
+
+    document.getElementById("pquote").innerText =
+        document.getElementById("quote").value || "Make every moment count.";
+}
+
+function download() {
+
+    html2canvas(document.getElementById("poster"), {
+        scale: 3,
+        backgroundColor: null
+    }).then(canvas => {
+
+        let link = document.createElement("a");
+        link.download = "2026-Wrapped.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+
+    });
+}
+
+</script>
+
+</body>
+</html>
