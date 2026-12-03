@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>2026 Monthly Wrapped</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    background: #11111d;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+    padding: 15px;
+}
+
+input, textarea {
+    width: 95%;
+    padding: 12px;
+    margin: 6px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.month {
+    background: #24243a;
+    padding: 12px;
+    margin: 12px auto;
+    border-radius: 12px;
+    max-width: 450px;
+}
+
+button {
+    background: #b34df5;
+    color: white;
+    border: none;
+    padding: 13px 20px;
+    border-radius: 8px;
+    margin: 10px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#poster {
+    width: 360px;
+    margin: 25px auto;
+    padding: 22px;
+    background: linear-gradient(160deg,#31105e,#15152d,#a52e77);
+    border-radius: 20px;
+    color: white;
+    text-align: left;
+}
+
+#poster h1 {
+    text-align: center;
+    font-size: 38px;
+}
+
+#poster h2 {
+    text-align: center;
+}
+
+.entry {
+    background: #ffffff20;
+    padding: 10px;
+    border-radius: 10px;
+    margin: 9px 0;
+    overflow-wrap: anywhere;
+}
+
+.entry b {
+    color: #ffce8a;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>✨ 2026 Monthly Wrapped</h2>
+<p>Write your memories month by month!</p>
+
+<input id="name" placeholder="Enter your name">
+
+<div id="form"></div>
+
+<button onclick="generate()">Generate Recap ✨</button>
+
+<div id="poster">
+    <h1>2026 ✨</h1>
+    <h2>MY YEAR IN 12 MONTHS</h2>
+    <p id="pname" style="text-align:center">My Memories</p>
+    <div id="months"></div>
+    <div class="footer">
+        12 MONTHS • COUNTLESS MEMORIES ❤️
+    </div>
+</div>
+
+<button onclick="download()">Download PNG 📥</button>
+
+<script>
+
+let monthNames = [
+"JANUARY","FEBRUARY","MARCH","APRIL",
+"MAY","JUNE","JULY","AUGUST",
+"SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"
+];
+
+let form = document.getElementById("form");
+
+monthNames.forEach((month, i) => {
+
+    form.innerHTML += `
+    <div class="month">
+        <h3>${month}</h3>
+
+        <input id="memory${i}" placeholder="What happened this month?">
+
+        <input id="highlight${i}" placeholder="Best moment">
+
+        <input id="feeling${i}" placeholder="How did you feel?">
+    </div>
+    `;
+
+});
+
+function generate() {
+
+    document.getElementById("pname").innerText =
+        (document.getElementById("name").value || "My") +
+        "'s memories";
+
+    let output = "";
+
+    monthNames.forEach((month, i) => {
+
+        let memory = document.getElementById("memory"+i).value;
+        let highlight = document.getElementById("highlight"+i).value;
+        let feeling = document.getElementById("feeling"+i).value;
+
+        if(memory || highlight || feeling) {
+
+            output += `
+            <div class="entry">
+                <b>${month}</b><br>
+                ${memory ? "📌 "+memory+"<br>" : ""}
+                ${highlight ? "⭐ "+highlight+"<br>" : ""}
+                ${feeling ? "❤️ "+feeling : ""}
+            </div>
+            `;
+
+        }
+
+    });
+
+    document.getElementById("months").innerHTML =
+        output || "No memories added yet.";
+
+}
+
+function download() {
+
+    html2canvas(document.getElementById("poster"), {
+        scale: 3,
+        backgroundColor: "#24133f"
+    }).then(canvas => {
+
+        let link = document.createElement("a");
+        link.download = "2026-Monthly-Wrapped.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>
